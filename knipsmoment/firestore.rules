@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// KNIPSMOMENT — Firestore Security Rules (§6/§8 des Handoffs)
+// KNIPSMOMENT — Firestore Security Rules
 // Gäste: anonym, dürfen nur Fotos als 'pending' anlegen.
 // Admin (Brautpaar): voller Zugriff auf das eigene Event.
 service cloud.firestore {

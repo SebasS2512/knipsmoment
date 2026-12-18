@@ -1,54 +1,60 @@
-import { useState } from 'react'
-import { doc, Timestamp, updateDoc } from 'firebase/firestore'
-import { db } from '../lib/firebase'
-import { CHALLENGE_SUGGESTIONS } from '../lib/challenges'
+import { useState } from "react";
+import { doc, Timestamp, updateDoc } from "firebase/firestore";
+import { db } from "../lib/firebase";
+import { CHALLENGE_SUGGESTIONS } from "../lib/challenges";
 import {
   PHOTO_LIMIT_MAX,
   PHOTO_LIMIT_MIN,
   type CaptureMode,
   type GalleryVisibility,
   type GuestTheme,
-} from '../types/models'
-import type { AdminEvent } from './AdminApp'
+} from "../types/models";
+import type { AdminEvent } from "./AdminApp";
 
 const CAPTURE_OPTIONS: { key: CaptureMode; label: string }[] = [
-  { key: 'finder', label: 'Sucher' },
-  { key: 'upload', label: 'Upload' },
-  { key: 'both', label: 'Beide' },
-]
+  { key: "finder", label: "Sucher" },
+  { key: "upload", label: "Upload" },
+  { key: "both", label: "Beide" },
+];
 const GALLERY_OPTIONS: { key: GalleryVisibility; label: string }[] = [
-  { key: 'immediate', label: 'Ja' },
-  { key: 'after_approval', label: 'Erst nach Freigabe' },
-]
+  { key: "immediate", label: "Ja" },
+  { key: "after_approval", label: "Erst nach Freigabe" },
+];
 const THEME_OPTIONS: { key: GuestTheme; label: string }[] = [
-  { key: 'finder', label: 'Sucher' },
-  { key: 'polaroid', label: 'Polaroid' },
-  { key: 'filmstrip', label: 'Filmstreifen' },
-]
+  { key: "finder", label: "Sucher" },
+  { key: "polaroid", label: "Polaroid" },
+  { key: "filmstrip", label: "Filmstreifen" },
+];
 
 /**
  * Event bearbeiten: Eckdaten, Filmrollen-Regeln, Stil und Foto-Aufgaben
- * nachträglich ändern. Der Slug (und damit QR/Link) bleibt unverändert.
+ * nachträglich ändern. Der Slug ändert sich nicht.
  */
 export function EventSettings({
   event,
   onClose,
 }: {
-  event: AdminEvent
-  onClose: (saved: boolean) => void
+  event: AdminEvent;
+  onClose: (saved: boolean) => void;
 }) {
-  const [coupleNames, setCoupleNames] = useState(event.coupleNames)
-  const [date, setDate] = useState(event.dateISO)
-  const [location, setLocation] = useState(event.location)
-  const [photoLimit, setPhotoLimit] = useState(event.photoLimit)
-  const [captureMode, setCaptureMode] = useState<CaptureMode>(event.captureMode)
+  const [coupleNames, setCoupleNames] = useState(event.coupleNames);
+  const [date, setDate] = useState(event.dateISO);
+  const [location, setLocation] = useState(event.location);
+  const [photoLimit, setPhotoLimit] = useState(event.photoLimit);
+  const [captureMode, setCaptureMode] = useState<CaptureMode>(
+    event.captureMode,
+  );
   const [galleryVisible, setGalleryVisible] = useState<GalleryVisibility>(
     event.galleryVisible,
-  )
-  const [theme, setTheme] = useState<GuestTheme>(event.theme)
+  );
+  const [theme, setTheme] = useState<GuestTheme>(event.theme);
 
-  const initialCustoms = event.challenges.filter((c) => !CHALLENGE_SUGGESTIONS.includes(c))
-  const [challengesEnabled, setChallengesEnabled] = useState(event.challenges.length > 0)
+  const initialCustoms = event.challenges.filter(
+    (c) => !CHALLENGE_SUGGESTIONS.includes(c),
+  );
+  const [challengesEnabled, setChallengesEnabled] = useState(
+    event.challenges.length > 0,
+  );
   const [selectedChallenges, setSelectedChallenges] = useState<Set<string>>(
     () =>
       new Set(
@@ -56,44 +62,46 @@ export function EventSettings({
           ? CHALLENGE_SUGGESTIONS.filter((c) => event.challenges.includes(c))
           : CHALLENGE_SUGGESTIONS,
       ),
-  )
-  const [customChallenges, setCustomChallenges] = useState<string[]>(initialCustoms)
-  const [customInput, setCustomInput] = useState('')
+  );
+  const [customChallenges, setCustomChallenges] =
+    useState<string[]>(initialCustoms);
+  const [customInput, setCustomInput] = useState("");
 
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [copied, setCopied] = useState(false)
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
 
-  const guestUrl = `${window.location.origin}/l/${event.slug}`
+  const guestUrl = `${window.location.origin}/l/${event.slug}`;
 
   function toggleChallenge(c: string) {
     setSelectedChallenges((prev) => {
-      const next = new Set(prev)
-      if (next.has(c)) next.delete(c)
-      else next.add(c)
-      return next
-    })
+      const next = new Set(prev);
+      if (next.has(c)) next.delete(c);
+      else next.add(c);
+      return next;
+    });
   }
 
   function addCustomChallenge() {
-    const text = customInput.trim()
-    if (!text) return
-    if (!customChallenges.includes(text)) setCustomChallenges((l) => [...l, text])
-    setCustomInput('')
+    const text = customInput.trim();
+    if (!text) return;
+    if (!customChallenges.includes(text))
+      setCustomChallenges((l) => [...l, text]);
+    setCustomInput("");
   }
 
   async function save() {
-    if (busy) return
-    setBusy(true)
-    setError('')
+    if (busy) return;
+    setBusy(true);
+    setError("");
     try {
       const challenges = challengesEnabled
         ? [
             ...CHALLENGE_SUGGESTIONS.filter((c) => selectedChallenges.has(c)),
             ...customChallenges,
           ]
-        : []
-      await updateDoc(doc(db!, 'events', event.id), {
+        : [];
+      await updateDoc(doc(db!, "events", event.id), {
         coupleNames: coupleNames.trim(),
         date: Timestamp.fromDate(new Date(date)),
         location: location.trim(),
@@ -102,21 +110,23 @@ export function EventSettings({
         galleryVisible,
         theme,
         challenges,
-      })
-      onClose(true)
+      });
+      onClose(true);
     } catch {
-      setError('Speichern fehlgeschlagen — Verbindung prüfen und nochmal versuchen.')
-      setBusy(false)
+      setError(
+        "Speichern fehlgeschlagen — Verbindung prüfen und nochmal versuchen.",
+      );
+      setBusy(false);
     }
   }
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(guestUrl)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
+      await navigator.clipboard.writeText(guestUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard nicht verfügbar (http) — URL steht ja sichtbar da
+      // Clipboard nicht verfügbar (http)
     }
   }
 
@@ -170,7 +180,7 @@ export function EventSettings({
           max={PHOTO_LIMIT_MAX}
           value={photoLimit}
           style={{
-            ['--fill' as string]: `${((photoLimit - PHOTO_LIMIT_MIN) / (PHOTO_LIMIT_MAX - PHOTO_LIMIT_MIN)) * 100}%`,
+            ["--fill" as string]: `${((photoLimit - PHOTO_LIMIT_MIN) / (PHOTO_LIMIT_MAX - PHOTO_LIMIT_MIN)) * 100}%`,
           }}
           onChange={(e) => setPhotoLimit(Number(e.target.value))}
         />
@@ -183,7 +193,7 @@ export function EventSettings({
             <button
               key={o.key}
               type="button"
-              className={`o ${captureMode === o.key ? 'on' : ''}`}
+              className={`o ${captureMode === o.key ? "on" : ""}`}
               onClick={() => setCaptureMode(o.key)}
             >
               {o.label}
@@ -198,7 +208,7 @@ export function EventSettings({
             <button
               key={o.key}
               type="button"
-              className={`o ${galleryVisible === o.key ? 'on' : ''}`}
+              className={`o ${galleryVisible === o.key ? "on" : ""}`}
               onClick={() => setGalleryVisible(o.key)}
             >
               {o.label}
@@ -213,7 +223,7 @@ export function EventSettings({
             <button
               key={o.key}
               type="button"
-              className={`o ${theme === o.key ? 'on' : ''}`}
+              className={`o ${theme === o.key ? "on" : ""}`}
               onClick={() => setTheme(o.key)}
             >
               {o.label}
@@ -227,14 +237,14 @@ export function EventSettings({
         <div className="seg">
           <button
             type="button"
-            className={`o ${challengesEnabled ? 'on' : ''}`}
+            className={`o ${challengesEnabled ? "on" : ""}`}
             onClick={() => setChallengesEnabled(true)}
           >
             An
           </button>
           <button
             type="button"
-            className={`o ${!challengesEnabled ? 'on' : ''}`}
+            className={`o ${!challengesEnabled ? "on" : ""}`}
             onClick={() => setChallengesEnabled(false)}
           >
             Aus
@@ -249,7 +259,7 @@ export function EventSettings({
               <button
                 key={c}
                 type="button"
-                className={`chk ${selectedChallenges.has(c) ? 'on' : ''}`}
+                className={`chk ${selectedChallenges.has(c) ? "on" : ""}`}
                 onClick={() => toggleChallenge(c)}
               >
                 <span className="box" aria-hidden="true" />
@@ -264,7 +274,9 @@ export function EventSettings({
                   type="button"
                   className="rm"
                   aria-label="Aufgabe entfernen"
-                  onClick={() => setCustomChallenges((l) => l.filter((x) => x !== c))}
+                  onClick={() =>
+                    setCustomChallenges((l) => l.filter((x) => x !== c))
+                  }
                 >
                   ✕
                 </button>
@@ -279,9 +291,9 @@ export function EventSettings({
               value={customInput}
               onChange={(e) => setCustomInput(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  addCustomChallenge()
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addCustomChallenge();
                 }
               }}
             />
@@ -301,20 +313,33 @@ export function EventSettings({
         <label>Gäste-Link</label>
         <div className="linkrow">
           <span className="datestamp">{`${window.location.host}/l/${event.slug}`}</span>
-          <button type="button" className="btn btn-ghost copy" onClick={copyLink}>
-            {copied ? 'Kopiert ✓' : 'Kopieren'}
+          <button
+            type="button"
+            className="btn btn-ghost copy"
+            onClick={copyLink}
+          >
+            {copied ? "Kopiert ✓" : "Kopieren"}
           </button>
         </div>
       </div>
 
       {error && <p className="login-error">{error}</p>}
 
-      <button type="button" className="btn btn-primary" disabled={busy} onClick={save}>
+      <button
+        type="button"
+        className="btn btn-primary"
+        disabled={busy}
+        onClick={save}
+      >
         Speichern
       </button>
-      <button type="button" className="login-switch" onClick={() => onClose(false)}>
+      <button
+        type="button"
+        className="login-switch"
+        onClick={() => onClose(false)}
+      >
         ← Zurück zum Dashboard
       </button>
     </div>
-  )
+  );
 }

@@ -376,11 +376,39 @@ export function Onboarding({
   return <QrStep slug={slug} onDone={onDone} />
 }
 
-function QrStep({ slug, onDone }: { slug: string; onDone: () => void }) {
+/**
+ * QR-Karte fürs Event. Wird nach dem Onboarding und erneut aus dem
+ * Dashboard heraus angezeigt — der Slug bleibt gleich, d. h. bereits
+ * gedruckte Codes bleiben gültig.
+ */
+export function QrStep({
+  slug,
+  onDone,
+  title = 'Eure Kamera ist bereit!',
+  doneLabel = 'Zum Dashboard →',
+}: {
+  slug: string
+  onDone: () => void
+  title?: string
+  doneLabel?: string
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const guestUrl = `${window.location.origin}/l/${slug}`
   const displayUrl = `${window.location.host}/l/${slug}`
   const [copied, setCopied] = useState(false)
+
+  // Hochauflösendes PNG für Tischkarten / Druckerei
+  async function downloadPng() {
+    const dataUrl = await QRCode.toDataURL(guestUrl, {
+      width: 1024,
+      margin: 2,
+      color: { dark: '#2A2822', light: '#ffffff' },
+    })
+    const a = document.createElement('a')
+    a.href = dataUrl
+    a.download = `knipsmoment-qr-${slug}.png`
+    a.click()
+  }
 
   useEffect(() => {
     if (!canvasRef.current) return
@@ -404,7 +432,7 @@ function QrStep({ slug, onDone }: { slug: string; onDone: () => void }) {
   return (
     <div className="onb qr-step">
       <div className="seal" aria-hidden="true">✦</div>
-      <h3>Eure Kamera ist bereit!</h3>
+      <h3>{title}</h3>
       <p className="qr-sub">Auf den Tischen aufstellen — Gäste scannen einfach.</p>
       <div className="qr-box">
         <canvas ref={canvasRef} width={150} height={150} />
@@ -414,12 +442,15 @@ function QrStep({ slug, onDone }: { slug: string; onDone: () => void }) {
         <button type="button" className="btn btn-primary" onClick={() => window.print()}>
           ↧ PDF drucken
         </button>
+        <button type="button" className="btn btn-ghost" onClick={() => void downloadPng()}>
+          PNG
+        </button>
         <button type="button" className="btn btn-ghost" onClick={share}>
           {copied ? 'Link kopiert ✓' : 'Teilen'}
         </button>
       </div>
       <button type="button" className="login-switch" onClick={onDone}>
-        Zum Dashboard →
+        {doneLabel}
       </button>
     </div>
   )

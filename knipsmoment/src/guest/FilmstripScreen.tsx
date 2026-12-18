@@ -1,13 +1,13 @@
-import type { CaptureMode } from '../types/models'
-import type { QueueSummary } from './useUploadQueue'
-import { useShutter } from './useShutter'
-import { UploadStatus } from './UploadStatus'
-import { ChallengeChip } from './ChallengeChip'
+import type { CaptureMode } from "../types/models";
+import type { QueueSummary } from "./useUploadQueue";
+import { useShutter } from "./useShutter";
+import { UploadStatus } from "./UploadStatus";
+import { ChallengeChip } from "./ChallengeChip";
 
 /**
- * Variante C — „Der Filmstreifen" (§4.2, `06-variante-c-filmstreifen.png`).
+ * Variante C — „Der Filmstreifen"
  * Perforations-Schienen links/rechts rahmen den Screen, großes Serif-
- * „Noch 7 Bilder", zentriertes Bild. Reduziert, grafisch, elegant.
+ * „Noch 7 Bilder", zentriertes Bild.
  */
 export function FilmstripScreen({
   limit,
@@ -21,22 +21,29 @@ export function FilmstripScreen({
   onPhoto,
   onRetryUpload,
 }: {
-  limit: number
-  taken: number
-  captureMode: CaptureMode
-  shots: string[]
-  upload: QueueSummary
-  challenge?: string
-  challengeCount: number
-  onNextChallenge: () => void
-  onPhoto: (file: File) => void
-  onRetryUpload: () => void
+  limit: number;
+  taken: number;
+  captureMode: CaptureMode;
+  shots: string[];
+  upload: QueueSummary;
+  challenge?: string;
+  challengeCount: number;
+  onNextChallenge: () => void;
+  onPhoto: (file: File) => void;
+  onRetryUpload: () => void;
 }) {
-  const { remaining, flashKey, toast, capture, handleFile, cameraInput, galleryInput } =
-    useShutter({ limit, taken, onPhoto })
+  const {
+    remaining,
+    flashKey,
+    toast,
+    capture,
+    handleFile,
+    cameraInput,
+    galleryInput,
+  } = useShutter({ limit, taken, onPhoto });
 
-  const shutterSource = captureMode === 'upload' ? 'gallery' : 'camera'
-  const lastShot = shots[shots.length - 1]
+  const shutterSource = captureMode === "upload" ? "gallery" : "camera";
+  const lastShot = shots[shots.length - 1];
 
   return (
     <div className="screen-body var-c">
@@ -48,27 +55,31 @@ export function FilmstripScreen({
           className="ph vc-shot"
           style={lastShot ? { backgroundImage: `url(${lastShot})` } : undefined}
         >
-          {!lastShot && 'euer moment'}
+          {!lastShot && "euer moment"}
         </div>
         <div className="vc-count" aria-live="polite">
           Noch {remaining}
           <br />
-          {remaining === 1 ? 'Bild' : 'Bilder'}
+          {remaining === 1 ? "Bild" : "Bilder"}
         </div>
-        <ChallengeChip text={challenge} count={challengeCount} onNext={onNextChallenge} />
+        <ChallengeChip
+          text={challenge}
+          count={challengeCount}
+          onNext={onNextChallenge}
+        />
         <button
           type="button"
-          className="btn btn-primary vc-shutter"
+          className="btn vc-shutter"
           onClick={() => void capture(shutterSource)}
           disabled={remaining <= 0}
         >
           ◉ Auslösen
         </button>
-        {captureMode !== 'finder' && (
+        {captureMode !== "finder" && (
           <button
             type="button"
             className="vc-gallery"
-            onClick={() => void capture('gallery')}
+            onClick={() => void capture("gallery")}
             disabled={remaining <= 0}
           >
             oder aus Galerie
@@ -79,7 +90,10 @@ export function FilmstripScreen({
       </div>
 
       {flashKey > 0 && <div key={flashKey} className="vf-flash fire" />}
-      <div className={`cam-toast light ${toast.visible ? 'show' : ''}`} role="status">
+      <div
+        className={`cam-toast light ${toast.visible ? "show" : ""}`}
+        role="status"
+      >
         {toast.text}
       </div>
 
@@ -91,7 +105,13 @@ export function FilmstripScreen({
         hidden
         onChange={handleFile}
       />
-      <input ref={galleryInput} type="file" accept="image/*" hidden onChange={handleFile} />
+      <input
+        ref={galleryInput}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={handleFile}
+      />
     </div>
-  )
+  );
 }

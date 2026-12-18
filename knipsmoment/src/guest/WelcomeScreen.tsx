@@ -1,18 +1,20 @@
-import type { GuestEventConfig } from './GuestFlow'
+import type { GuestEventConfig } from "./GuestFlow";
 
-/** Screen A — Welcome (§4.1, `01-gast-welcome.png`) */
+/** Screen A — Welcome*/
 export function WelcomeScreen({
   event,
   guestName,
   onGuestName,
   onStart,
 }: {
-  event: GuestEventConfig
-  guestName: string
-  onGuestName: (name: string) => void
-  onStart: () => void
+  event: GuestEventConfig;
+  guestName: string;
+  onGuestName: (name: string) => void;
+  onStart: () => void;
 }) {
-  const [nameA = '', nameB = ''] = event.coupleNames.split('&').map((s) => s.trim())
+  const [nameA = "", nameB = ""] = event.coupleNames
+    .split("&")
+    .map((s) => s.trim());
 
   return (
     <div className="screen-body welcome">
@@ -33,8 +35,8 @@ export function WelcomeScreen({
       </h1>
       <div className="date">{event.dateLabel}</div>
       <p className="blurb">
-        Haltet den Tag fest, wie ihr ihn seht. {event.photoLimit} Bilder — mehr hat
-        eure Filmrolle nicht. Also: gut zielen!
+        Haltet den Tag fest, wie ihr ihn seht. {event.photoLimit} Bilder — mehr
+        hat eure Filmrolle nicht. Also: gut zielen!
       </p>
       <div className="count-pill">
         <span>◉</span> {event.photoLimit} Bilder frei
@@ -47,9 +49,13 @@ export function WelcomeScreen({
         value={guestName}
         onChange={(e) => onGuestName(e.target.value)}
       />
-      <button type="button" className="btn btn-amber start-btn" onClick={onStart}>
+      <button
+        type="button"
+        className="btn btn-amber start-btn"
+        onClick={onStart}
+      >
         Filmrolle einlegen →
       </button>
     </div>
-  )
+  );
 }
